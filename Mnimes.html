@@ -5,7 +5,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- Ασφάλεια: η σελίδα επιτρέπεται να μιλήσει ΜΟΝΟ με αυτές τις διευθύνσεις (τίποτα άλλο δεν μπορεί να φορτωθεί ή να σταλεί αλλού) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-d6wB6hrC5yl+NXESPyyMuIbMjh+LyqJHIaEl4biW5iE=' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://server.arcgisonline.com https://cdnjs.cloudflare.com; media-src 'self' blob:; connect-src 'self' blob: data: https://api.bigdatacloud.net https://nominatim.openstreetmap.org https://mnimes-pair.ktsiminakis.workers.dev https://ktsiminakis.github.io; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-07d2RhTn3xWN6u4i9YB+q8IkcpZTNIE+9TOYJOwUM/4=' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://server.arcgisonline.com https://cdnjs.cloudflare.com; media-src 'self' blob:; connect-src 'self' blob: data: https://api.bigdatacloud.net https://nominatim.openstreetmap.org https://mnimes-pair.ktsiminakis.workers.dev https://ktsiminakis.github.io; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Μνήμες για Πάντα</title>
 <!-- Μνήμες · © 2026 Κωνσταντίνος Τσιμινάκης (Konstantinos Tsiminakis). Με επιφύλαξη παντός δικαιώματος / All rights reserved.
@@ -424,7 +424,7 @@ const CLOUD_RE=/onedrive|google ?drive|icloud|dropbox|\bmega\b|pcloud|box ?sync|
 const FS_OK=typeof window.showDirectoryPicker==='function';
 /* owner 2026-11-21: downloading Mnimes again gives «Mnimes (1).html», «(2)»… — people must not end up running an old copy or
    making a second library. Every copy that opens is remembered (this browser only); an OLD copy may look but not copy/delete. */
-const MNIMES_VER='3.2.2';
+const MNIMES_VER='3.2.3';
 const verNum=v=>String(v||'0').split('.').map(Number).reduce((a,x,i)=>a+(x||0)/Math.pow(1000,i),0);
 const COPIES=(()=>{let m={};try{m=JSON.parse(localStorage.getItem('mnimes.files')||'{}')||{};}catch{}
   const here=location.href.split('#')[0].split('?')[0],now=Date.now();
@@ -919,6 +919,7 @@ async function pickDest(role){if(notMain())return;
   else toast(role==='backup'?(EN?'✅ The 2nd copy is ready. The «Double check» will fill it with everything already copied.':'✅ Το 2ο αντίγραφο ετοιμάστηκε. Ο «Διπλός έλεγχος» θα το γεμίσει με όσες έχουν ήδη αντιγραφεί.'):(EN?'✅ The destination was tested and is fine.':'✅ Ο προορισμός δοκιμάστηκε και είναι εντάξει.'),6000);
   // the drive may already hold a library (made on another computer, or by the «Mnimes» phone app): load what it holds
   if(isLib||await hasDir(lib,META))await importIndex(d);
+  if(role==='primary'){checkMissing();autoDiskUpdate();}
   if(role==='primary'&&ok)try{await lib.getDirectoryHandle(INBOX,{create:true});}catch{}
   render();if(role==='primary'&&ok){maybeInbox();watchInbox();
     if(navigator.onLine&&!onDisk(COPIES.here)&&!await relExists(lib,DISK_FILE)&&confirm(EN?`Put Mnimes ON this drive too (inside «Μνήμες»)?\n\nThen on any computer you just open «${DISK_FILE}» from the drive and it is always the right library.`:`Να μπουν οι Μνήμες και ΠΑΝΩ σε αυτόν τον δίσκο (μέσα στις «Μνήμες»);\n\nΈτσι σε όποιον υπολογιστή, ανοίγεις απλώς το «${DISK_FILE}» από τον δίσκο και είναι πάντα η σωστή βιβλιοθήκη.`))putOnDisk(d,false);}}
@@ -1510,6 +1511,21 @@ const DISK_FILE='Μνήμες για Πάντα.html',OFFICIAL='https://ktsimina
 async function officialHtml(){const r=await fetch(OFFICIAL+'?t='+Date.now(),{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)throw new Error('HTTP '+r.status);
   const t=await r.text(),v=(t.match(/const MNIMES_VER='([\d.]+)'/)||[])[1];
   if(!v||t.length<100000||!/^<!doctype html>/i.test(t.trim())||!/<\/html>\s*$/i.test(t.trim()))throw new Error(EN?'the downloaded file is not Mnimes':'το αρχείο που κατέβηκε δεν είναι οι Μνήμες');return {t,v};}
+/* 2026-11-28 (owner): «όταν βρίσκει παλιές εκδόσεις να τις αλλάζει» — when the library drive carries an OLDER «Μνήμες για Πάντα.html»,
+   it is replaced by the official newest one (downloaded, checked: it really is Mnimes and the version is newer), and the old file is
+   kept in «_PhotoApp/Παλιές εκδόσεις». Only with permission already given (never asks) and only with internet. Never downgrades. */
+async function autoDiskUpdate(){try{const lib=libDest();if(!MAIN||!lib||!lib.handle||!navigator.onLine)return;
+  if(await permState(lib.handle,'readwrite')!=='granted')return;
+  let old;try{old=await readRel(lib.handle,DISK_FILE);}catch{return;}               // no Mnimes on the drive: nothing to update
+  const ov=((await old.slice(0,4e6).text()).match(/const MNIMES_VER='([\d.]+)'/)||[])[1]||'0';
+  const nv=await checkUpdate(true)||MNIMES_VER;if(verNum(nv)<=verNum(ov))return;      // already the newest
+  const {t,v}=await officialHtml();if(verNum(v)<=verNum(ov))return;
+  await writeRel(lib.handle,`${META}/Παλιές εκδόσεις/Μνήμες για Πάντα ${ov}.html`,old);
+  await writeRel(lib.handle,DISK_FILE,new Blob([t],{type:'text/html'}));
+  const back=await readRel(lib.handle,DISK_FILE);if(back.size!==new Blob([t]).size)throw new Error('size');
+  logErr((EN?`💽 Mnimes on the drive updated by itself: ${ov} → ${v} (the old one is in ${META}/Παλιές εκδόσεις).`:`💽 Οι Μνήμες στον δίσκο ενημερώθηκαν μόνες τους: ${ov} → ${v} (η παλιά είναι στο ${META}/Παλιές εκδόσεις).`));
+  toast(EN?`💽 The Mnimes on the drive were old (${ov}) — now ${v}. From now on, open «${DISK_FILE}» from the drive.`:`💽 Οι Μνήμες στον δίσκο ήταν παλιές (${ov}) — τώρα ${v}. Από εδώ και πέρα άνοιγε το «${DISK_FILE}» από τον δίσκο.`,8000);}
+  catch(e){console.warn('autoDiskUpdate',e);}}
 async function putOnDisk(lib,quiet){lib=lib||libDest();if(!lib||!lib.handle)return null;
   if(await permState(lib.handle,'readwrite')!=='granted'&&!await ensurePerm(lib.handle,'readwrite'))return null;
   try{const {t,v}=await officialHtml();await writeRel(lib.handle,DISK_FILE,new Blob([t],{type:'text/html'}));
@@ -1725,16 +1741,16 @@ async function runVerify(onlyNew){onlyNew=onlyNew===true;
   const noPerm=[];for(const i of usedSrc){const s=S.sources[i];if(!s||!s.handle||s.removed||s.phone)continue;if(await permState(s.handle)!=='granted'&&!await ensurePerm(s.handle))noPerm.push(s.name);}
   if(noPerm.length&&!confirm((EN?`⚠️ I don’t have permission to read the ORIGINALS in:\n• ${noPerm.join('\n• ')}\n\nWithout it, these originals are NOT checked and you will NOT be able to delete them.\nPress «Cancel» and then the 🔓 buttons at the top (or connect the drive).\n\nContinue anyway?`:`⚠️ Δεν έχω άδεια να διαβάσω τα ΑΡΧΙΚΑ σε:\n• ${noPerm.join('\n• ')}\n\nΧωρίς αυτήν, αυτά τα αρχικά ΔΕΝ ελέγχονται και ΔΕΝ θα μπορείς να τα σβήσεις.\nΠάτα «Άκυρο» και μετά τα κουμπιά 🔓 στο πάνω μέρος (ή σύνδεσε τον δίσκο).\n\nΝα συνεχίσω παρ' όλα αυτά;`)))return render();
   const run=newRun((EN?'✅ 2nd check':'✅ 2ος έλεγχος'));if(!run)return;
-  run.phase=(EN?'Verification':'Επαλήθευση');run.total=list.length;run.lines={[EN?'OK':'Εντάξει']:0,[EN?'Repaired':'Επισκευάστηκαν']:0,[EN?'Problems':'Προβλήματα']:0,[EN?'Originals not checked (no permission)':'Αρχικά που δεν ελέγχθηκαν (χωρίς άδεια)']:0};
-  for(const p of list){await run.wait();if(run.stop)break;let photoOk=true;
+  run.phase=(EN?'Verification':'Επαλήθευση');run.total=list.length;run.lines={[EN?'OK':'Εντάξει']:0,[EN?'Repaired':'Επισκευάστηκαν']:0,[EN?'Problems':'Προβλήματα']:0,[EN?'Not on this drive':'Λείπουν από τον δίσκο']:0,[EN?'Originals not checked (no permission)':'Αρχικά που δεν ελέγχθηκαν (χωρίς άδεια)']:0};
+  for(const p of list){await run.wait();if(run.stop)break;let photoOk=true,photoGone=true;
     for(const fl of p.files){
       let srcBuf=null;
       for(const src of fl.srcs){if(src.deleted)continue;const s=S.sources[src.s];if(s&&s.phone)continue;if(!s||!s.handle||(s.suspicious&&!s.riskOk)||await permState(s.handle)!=='granted'){run.lines[(EN?'Originals not checked (no permission)':'Αρχικά που δεν ελέγχθηκαν (χωρίς άδεια)')]++;continue;}
         try{const f=await (await fileHandleAt(s.handle,src.p)).getFile();src.ok=f.size===fl.size&&(await hashFile(f))===fl.h;src.why=src.ok?'':(EN?'the original changed':'το αρχικό άλλαξε');if(src.ok&&!srcBuf)srcBuf=f;}
         catch(e){src.ok=false;src.why=e.name==='NotFoundError'?(EN?'missing':'λείπει'):(EN?'read error':'σφάλμα ανάγνωσης');if(e.name!=='NotFoundError')readError(s,src.p,e,null);}}
-      let allOk=true;fl.v1=fl.v1||{};
+      let allOk=true,nf=0;fl.v1=fl.v1||{};
       for(const d of S.dests){let ok=false;
-        try{const f=await readRel(d.handle,fl.rel);ok=f.size===fl.size&&(await hashFile(f))===fl.h;}catch{}
+        try{const f=await readRel(d.handle,fl.rel);ok=f.size===fl.size&&(await hashFile(f))===fl.h;}catch(e){if(e&&e.name==='NotFoundError')nf++;}
         if(!ok&&!srcBuf)for(const d2 of S.dests){if(d2===d)continue;try{const f2=await readRel(d2.handle,fl.rel);if(f2.size===fl.size&&await hashFile(f2)===fl.h){srcBuf=f2;break;}}catch{}} // owner 2026-11-22: 2nd copy that was unplugged
         if(!ok&&srcBuf){try{await writeRel(d.handle,fl.rel,new Blob([srcBuf]));const f2=await readRel(d.handle,fl.rel);ok=(await hashFile(f2))===fl.h;
           if(ok){run.lines[(EN?'Repaired':'Επισκευάστηκαν')]++;logErr((EN?`🔧 Rewritten correctly: ${d.name}/${fl.rel}`:`🔧 Ξαναγράφτηκε σωστά: ${d.name}/${fl.rel}`));}}catch(e){if(isFull(e)){run.stop=true;run.note=(EN?'💽 The drive is full «':'💽 Γέμισε ο δίσκος «')+d.name+'».';}}}
@@ -1742,9 +1758,10 @@ async function runVerify(onlyNew){onlyNew=onlyNew===true;
       if(allOk&&fl.role==='main'&&!p.video&&DECODE_EXT.has(fl.ext)){
         try{const b=await readRel(S.dests[0].handle,fl.rel);const bm=await createImageBitmap(b);bm.close&&bm.close();fl.corrupt=false;}
         catch(e){allOk=false;fl.corrupt=true;logErr((EN?`❌ The image doesn’t open (corrupt?): ${fl.rel}`:`❌ Η εικόνα δεν ανοίγει (χαλασμένη;): ${fl.rel}`));}}
+      if(!(nf===S.dests.length&&!srcBuf&&!allOk))photoGone=false;   // 2026-11-28: the file is on NO drive and no original to copy from = «not on this drive», not «damaged»
       fl.v2=allOk?Date.now():null;if(!allOk)photoOk=false;}
-    run.lines[photoOk?(EN?'OK':'Εντάξει'):(EN?'Problems':'Προβλήματα')]++;run.i++;await savePhoto(p);updProg();}
-  await saveSources();await saveIndex();
+    run.lines[photoOk?(EN?'OK':'Εντάξει'):photoGone?(EN?'Not on this drive':'Λείπουν από τον δίσκο'):(EN?'Problems':'Προβλήματα')]++;run.i++;await savePhoto(p);updProg();}
+  await saveSources();await saveIndex();checkMissing();
   const st=stats();
   endRun(run,run.stop?(EN?'Stopped. You can run it again whenever you like.':'Σταμάτησε. Μπορείς να τον ξανατρέξεις όποτε θέλεις.'):
     (EN?`${st.v2===st.files?'✅':'⚠️'} Verified ${fmtN(st.v2)} of ${fmtN(st.files)} files in ${S.dests.length} ${S.dests.length>1?'copies':'copy'}. ${run.lines[(EN?'Problems':'Προβλήματα')]?'See the «📊 Report» for the problems.':''}${run.lines[(EN?'Originals not checked (no permission)':'Αρχικά που δεν ελέγχθηκαν (χωρίς άδεια)')]?` ⚠️ ${fmtN(run.lines[(EN?'Originals not checked (no permission)':'Αρχικά που δεν ελέγχθηκαν (χωρίς άδεια)')])} originals were NOT checked (no permission) — give permission with the 🔓 buttons at the top and run it again, otherwise they won’t be deleted.`:(run.lines[(EN?'Problems':'Προβλήματα')]?'':'All perfect!')}`:`${st.v2===st.files?'✅':'⚠️'} Επαληθεύτηκαν ${fmtN(st.v2)} από ${fmtN(st.files)} αρχεία σε ${S.dests.length} ${S.dests.length>1?'αντίγραφα':'αντίγραφο'}. ${run.lines['Προβλήματα']?'Δες την «📊 Αναφορά» για τα προβλήματα.':''}${run.lines['Αρχικά που δεν ελέγχθηκαν (χωρίς άδεια)']?` ⚠️ ${fmtN(run.lines['Αρχικά που δεν ελέγχθηκαν (χωρίς άδεια)'])} αρχικά ΔΕΝ ελέγχθηκαν (χωρίς άδεια) — δώσε άδεια με τα κουμπιά 🔓 πάνω και ξανατρέξε, αλλιώς δεν σβήνονται.`:(run.lines['Προβλήματα']?'':'Όλα τέλεια!')}`));}
@@ -2101,8 +2118,8 @@ function openHelp(q){const h=Voithos.open({lang:EN?'en':'el',app:APPNAME(),ph:VO
   items:VOITHOS_ITEMS.map(it=>it.go?Object.assign({},it,{go:Object.assign({},it.go,{fn:()=>nav(it.go.r)})}):it)});if(q)h.search(q);return h;}
 $('#helpBtn').onclick=()=>openHelp();$('#helpBtn').title=$('#helpBtn').ariaLabel=EN?'Helper':'Βοηθός';
 /* is there a newer Mnimes on the official page? (one small file, at most once a day; nothing about you is sent) */
-async function checkUpdate(){try{const last=+localStorage.getItem('mnimes.updT')||0;let v=localStorage.getItem('mnimes.updV');
-  if(Date.now()-last>864e5){const r=await fetch('https://ktsiminakis.github.io/mnimes/version.json',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
+async function checkUpdate(force){try{const last=+localStorage.getItem('mnimes.updT')||0;let v=localStorage.getItem('mnimes.updV');
+  if(force||Date.now()-last>6e5){   // 2026-11-28: on every opening (at most every 10 minutes), not once a dayconst r=await fetch('https://ktsiminakis.github.io/mnimes/version.json',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
     if(r.ok){const j=await r.json();v=typeof j.version==='string'&&/^\d+(\.\d+){0,3}$/.test(j.version)?j.version:null;localStorage.setItem('mnimes.updV',v||'');localStorage.setItem('mnimes.updT',String(Date.now()));}}
   return v&&verNum(v)>verNum(MNIMES_VER)?v:null;}catch{return null;}}
 /* Εικονίδια (Lucide, άδεια ISC) — ενσωματωμένα, δουλεύουν και χωρίς ίντερνετ */
@@ -2155,7 +2172,7 @@ function viewHome(m){
   const last=l=>l.length?l[l.length-1]:null; // η πιο πρόσφατη
   m.append(el('section',{class:'hello'},el('h2',{},n?(EN?'Your memories':'Οι αναμνήσεις σου'):(EN?'Welcome':'Καλώς ήρθες')),
     el('p',{class:'muted'},n?(EN?`${fmtN(n-nv)} photos${nv?` · ${fmtN(nv)} videos`:''}${I.minYear?` · ${I.minYear}–${I.maxYear}`:''}`:`${fmtN(n-nv)} φωτογραφίες${nv?` · ${fmtN(nv)} βίντεο`:''}${I.minYear?` · ${I.minYear}–${I.maxYear}`:''}`):(EN?'Gather all your photos and videos in one place, sorted by year, month and place.':'Μάζεψε όλες τις φωτογραφίες και τα βίντεό σου σε ένα μέρος, τακτοποιημένα ανά χρονιά, μήνα και μέρος.'))));
-  if(FS_OK&&libDest())m.append(statusCard());
+  if(FS_OK&&libDest()){m.append(statusCard());const mc=missingCard();if(mc)m.append(mc);}
   const T=(cls,ic,c,t,s,h,p)=>{const b=el('button',{class:'btile '+cls+(p?' photo':''),style:'--c:'+c,onclick:()=>nav(h)});
     if(p){const ci=el('div',{class:'cimg'});b.append(ci);lazy(ci,{h:p.h});}
     b.append(el('span',{class:'bic'},icon(ic)),el('span',{class:'btxt'},el('b',{},t),s?el('small',{},s):null),el('span',{class:'barr'},icon('arrow-up-right')));return b;};
@@ -2171,6 +2188,41 @@ function viewHome(m){
   if(n){m.append(el('div',{class:'sech'},el('h3',{class:'sec'},(EN?'Recent':'Πρόσφατες')),el('button',{class:'link',onclick:()=>nav('all')},(EN?'All →':'Όλες →'))));m.append(gallery(I.all.slice(-24).reverse()));}
   m.append(creditLine());}
 /* one calm line: is everything safe? + what the last «Add photos» did (owner 2026-11-23: «it did not say anything, it looked stuck») */
+/* 2026-11-28 (owner, after the Acer): the browser remembered 4.313 photos (2007–2013) of ANOTHER drive and wrote them into this
+   library's list. Now: when the library is open, check which listed photos are really on THIS drive; say it clearly
+   («they are probably on another drive — connect it»), and offer «Keep only the ones here» (the others are saved to a file first). */
+let MISSING=null;
+async function checkMissing(){const lib=libDest();MISSING=null;if(!MAIN||!lib||!lib.handle||await permState(lib.handle)!=='granted')return;
+  try{await dirAt(lib.handle,[META]);}catch{return;}   // the drive/folder is not really there: say nothing
+  const list=[...S.photos.values()].filter(p=>!p.viewOnly&&!p.purged&&p.files&&p.files[0]&&p.files[0].rel),gone=[];
+  const here=async p=>{const r=p.files[0].rel;return await relExists(lib.handle,(p.trashed?TRASH+'/':'')+r)||await relExists(lib.handle,r)||await relExists(lib.handle,TRASH+'/'+r);};
+  for(let i=0;i<list.length;i+=48){const part=list.slice(i,i+48),ok=await Promise.all(part.map(p=>here(p).catch(()=>true)));part.forEach((p,k)=>{if(!ok[k])gone.push(p);});
+    if(self.scheduler&&scheduler.yield)await scheduler.yield();}
+  // everything missing = probably the wrong folder or a drive that is not plugged in → only warn, never offer to remove
+  MISSING={list:gone,all:list.length,everything:gone.length>20&&gone.length===list.length};
+  if(gone.length&&(location.hash===''||location.hash==='#'||location.hash.startsWith('#verify')))render();}
+function missingCard(){if(!MISSING||!MISSING.list.length)return null;const n=MISSING.list.length,ys={};
+  for(const p of MISSING.list){const y=p.date?p.date.slice(0,4):(EN?'no date':'χωρίς ημερομηνία');ys[y]=(ys[y]||0)+1;}
+  const yrs=Object.keys(ys).sort(),span=yrs.length>1?`${yrs[0]}–${yrs[yrs.length-1]}`:yrs[0];
+  return el('div',{class:'card warn'},el('b',{},EN?`📦 ${fmtN(n)} photos (${span}) are in the list but NOT on this drive`:`📦 ${fmtN(n)} φωτογραφίες (${span}) είναι στη λίστα αλλά ΔΕΝ είναι σε αυτόν τον δίσκο`),
+    el('p',{class:'small'},EN?'Nothing was deleted. They were most likely collected on ANOTHER drive (e.g. an external hard disk) and this list remembers them. If you have that drive, connect it and open its «Μνήμες» folder — that is where they are.':'Δεν σβήστηκε τίποτα. Μάλλον μαζεύτηκαν σε ΑΛΛΟΝ δίσκο (π.χ. εξωτερικό σκληρό) και αυτή η λίστα τις θυμάται. Αν έχεις εκείνον τον δίσκο, σύνδεσέ τον και άνοιξε τον φάκελο «Μνήμες» του — εκεί είναι.'),
+    el('p',{class:'small muted'},Object.entries(ys).sort().map(([y,c])=>`${y}: ${fmtN(c)}`).join(' · ')),
+    MISSING.everything?el('p',{class:'small'},EN?'⚠️ NONE of the photos is on this drive: maybe you chose the wrong folder or the drive is not plugged in. Nothing will be changed.':'⚠️ ΚΑΜΙΑ φωτογραφία δεν είναι σε αυτόν τον δίσκο: ίσως διάλεξες λάθος φάκελο ή ο δίσκος δεν είναι συνδεδεμένος. Δεν θα αλλάξει τίποτα.')
+     :el('div',{class:'row',style:'margin-top:8px'},el('button',{class:'btn',onclick:async()=>{toast(EN?'Looking again…':'Ξανακοιτάζω…');await checkMissing();render();}},EN?'I connected the drive — look again':'Σύνδεσα τον δίσκο — ξανακοίτα'),
+       el('button',{class:'btn ghost',onclick:keepOnlyHere},EN?'Keep only the ones on this drive':'Κράτα μόνο όσες είναι σε αυτόν τον δίσκο')));}
+async function keepOnlyHere(){if(!MISSING||!MISSING.list.length||MISSING.everything||oldGuard()||notMain())return;const lib=libDest(),n=MISSING.list.length;
+  askModal({title:EN?`Keep only the photos that are on «${lib.name}»?`:`Να μείνουν μόνο οι φωτογραφίες που είναι στο «${lib.name}»;`,
+    body:[el('p',{},EN?`The ${fmtN(n)} photos that are NOT on this drive leave this list only. No file is deleted anywhere — on their own drive they stay as they are.`:`Οι ${fmtN(n)} φωτογραφίες που ΔΕΝ είναι σε αυτόν τον δίσκο βγαίνουν μόνο από αυτή τη λίστα. Κανένα αρχείο δεν σβήνεται πουθενά — στον δικό τους δίσκο μένουν όπως είναι.`),
+      el('p',{class:'small muted'},EN?`First their list is saved in «${META}» (a file named «Λείπουν-…json»), so nothing is forgotten.`:`Πρώτα η λίστα τους φυλάγεται στο «${META}» (αρχείο «Λείπουν-…json»), για να μην ξεχαστεί τίποτα.`)],
+    check:EN?'I understand: these photos leave only this list, no file is deleted.':'Κατάλαβα: οι φωτογραφίες βγαίνουν μόνο από αυτή τη λίστα, κανένα αρχείο δεν σβήνεται.',
+    okText:EN?'Yes, keep only the ones here':'Ναι, κράτα μόνο όσες είναι εδώ',onOk:async()=>{
+      const rec={app:'Mnimes',what:'photos listed but not on this drive',saved:new Date().toISOString(),drive:lib.name,photos:MISSING.list};
+      try{await writeRel(lib.handle,`${META}/Λείπουν-${new Date().toISOString().slice(0,10)}.json`,new Blob([JSON.stringify(rec)],{type:'application/json'}));}
+      catch(e){return toast((EN?'Could not save the list first — nothing changed: ':'Δεν φυλάχτηκε πρώτα η λίστα — δεν άλλαξε τίποτα: ')+(e.message||e),8000);}
+      for(const p of MISSING.list){S.photos.delete(p.h);try{await dbDel('photos',p.h);}catch{}}
+      S.ver++;MISSING={list:[],all:S.photos.size,everything:false};await saveIndex();
+      logErr((EN?`📦 ${fmtN(n)} photos not on «${lib.name}» left the list (saved in ${META}/Λείπουν-….json).`:`📦 ${fmtN(n)} φωτογραφίες που δεν ήταν στο «${lib.name}» βγήκαν από τη λίστα (φυλάχτηκαν στο ${META}/Λείπουν-….json).`));
+      toast(EN?`✅ Done. ${fmtN(n)} photos of another drive left the list; their record is kept.`:`✅ Έγινε. ${fmtN(n)} φωτογραφίες άλλου δίσκου βγήκαν από τη λίστα· η καταγραφή τους φυλάχτηκε.`,7000);render();}});}
 function statusCard(){const st=stats(),lib=libDest(),ok=st.files&&st.v2>=st.files;
   const box=card(el('div',{class:'status'},el('span',{style:'font-size:26px'},ok?'✅':'🗂️'),
     el('div',{style:'flex:1'},el('b',{},ok?(EN?'All safe':'Όλα ασφαλή'):(EN?'Your photos are there':'Οι φωτογραφίες σου είναι εκεί')),' · ',
@@ -2869,7 +2921,7 @@ $('#lbMedia').addEventListener('touchend',e=>{if(tx0==null)return;const dx=e.cha
   if(!window.crypto||!crypto.subtle){$('#main').append(el('div',{class:'card bad'},(EN?'This browser lacks what is needed (Web Crypto). Use a recent Chrome, Edge or Safari.':'Ο browser δεν υποστηρίζει τα απαραίτητα (Web Crypto). Χρησιμοποίησε νέα έκδοση Chrome, Edge ή Safari.')));return;}
   if(!window.exifr)toast((EN?'⚠️ No internet: dates will come only from the file name/date. Open the app with a connection.':'⚠️ Χωρίς ίντερνετ: οι ημερομηνίες θα βγουν μόνο από το όνομα/ημερομηνία αρχείου. Άνοιξε την εφαρμογή με σύνδεση.'),8000);
   const shaOk=await selfTestSha();console.info('SHA256-selftest:'+shaOk);if(shaOk)selfTestWorker().then(v=>console.info('SHA256-worker:'+v));if(!shaOk)console.warn('SHA-256 self-test failed — μεγάλα αρχεία θα διαβάζονται ολόκληρα');
-  await oneTab();await loadAll();render();
+  await oneTab();await loadAll();render();setTimeout(()=>{checkMissing();autoDiskUpdate();},1500);
   try{if(localStorage.getItem(LSK('mnimes.afterSwitch'))){localStorage.removeItem(LSK('mnimes.afterSwitch'));toast(EN?'Now choose the other library in «② Where to?».':'Τώρα διάλεξε την άλλη βιβλιοθήκη στο «② Πού;».',8000);}}catch{}
   maybeInbox();
 })();
