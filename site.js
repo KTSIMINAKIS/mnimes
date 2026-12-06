@@ -85,7 +85,7 @@ const EN={
  dh:'Thank you! ☕', dp:'Open your bank app → <b>IRIS</b> → send to mobile number, and enter:', cpy:'Copy', copied:'Copied ✓', dq:'Or scan the QR with your camera to get the number. (IRIS works with Greek banks.)', dc:'Close',
  foot:'Mnimes for Life 3.3 · The photos in the pictures are examples.', copy:'© 2026 Konstantinos Tsiminakis · All rights reserved', credit:'Created by Konstantinos Tsiminakis, son of Alexandros', terms:'Terms of use and licences',
  shot:'The Mnimes home screen with tiles for Photos, Videos, Calendar and Map',
- vb_h:'Step by step, with pictures', vb_p:'The 3 steps as you will see them on your screen. Press ▶ (or the arrow keys).', vb_dl:'Download the presentation (PowerPoint)'
+ vb_h:'Step by step, with pictures', vb_p:'The 3 steps as you will see them on your screen. Press ▶ (or the arrow keys).', vb_dl:'Download the presentation (PowerPoint)', vb_yt:'▶ Watch the video on YouTube'
 };
 const EL={};document.querySelectorAll('[data-t]').forEach(e=>EL[e.dataset.t]=e.innerHTML);
 document.querySelectorAll('[data-alt]').forEach(e=>EL[e.dataset.alt]=e.alt);
@@ -194,6 +194,7 @@ if(start==='en')setLang('en');
   function go(k){n=(k-1+N)%N+1;const l=L();img.src='vimata/'+l+'_'+n+'.webp';img.alt=CAP[l][n-1];cap.textContent=CAP[l][n-1];
     [...dots.children].forEach((b,i)=>b.setAttribute('aria-current',String(i+1===n)));
     document.getElementById('vbPptx').href='vimata/Mnimes-Vima-Vima-'+l.toUpperCase()+'.pptx';
+    document.getElementById('vbYt').href=l==='en'?'https://youtu.be/87juX0SLZTs':'https://youtu.be/K7t73AAmTH8';   // only a link: no YouTube code on the page (no cookies, no consent needed)
     document.getElementById('vbPrev').setAttribute('aria-label',l==='en'?'Previous':'Προηγούμενο');document.getElementById('vbNext').setAttribute('aria-label',l==='en'?'Next':'Επόμενο');
     const pre=new Image();pre.src='vimata/'+l+'_'+(n%N+1)+'.webp';}
   document.getElementById('vbPrev').addEventListener('click',()=>go(n-1));document.getElementById('vbNext').addEventListener('click',()=>go(n+1));
