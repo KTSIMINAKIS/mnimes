@@ -9,8 +9,8 @@ const EN={
  meta:'One file · Windows, Mac, Linux · English &amp; Greek. “Online” also works on iPhone, for viewing.',
  watch:'See how it works', how:'How it works',
  s1:'<b>Download it and open it with Chrome or Edge</b><p>Double-click “Mnimes.html”. Nothing to install. (If another browser opens: right-click → Open with → Chrome.)</p>',
- s2:'<b>Choose the drive</b><p>e.g. the external one. A “Μνήμες” folder is made with the “Ρίξ’ τα όλα εδώ” (drop it all here) folder inside, and Mnimes is put on the drive too.</p>',
- s3:'<b>Drop it all in there</b><p>With File Explorer, as always: from a phone, a stick, an old drive. It sorts itself into Year/Month/Place, with a double check.</p>',
+ s2:'<b>Connect your external drive and choose it</b><p>The folder “Ρίξ’ τα όλα εδώ” (drop it all here) is made on it. Nothing else on the drive changes.</p>',
+ s3:'<b>Drop them in — they go in order</b><p>Drag your photos and videos into “Ρίξ’ τα όλα εδώ”. They go into Year › Month › Place by themselves. On the same drive they are moved at once, every file checked twice.</p>',
  safeh:'Built so nothing gets lost',
  f3:'<b>Originals are deleted only if you ask</b>, and only after the copies are verified.',
  f5:'<b>Duplicates and failing drives.</b> What is already there does not go in twice. If a drive shows errors, it stops.',
@@ -26,7 +26,7 @@ const EN={
  needh:'What you need',
  n1:'<td>Computer</td><td>Chrome or Edge (recent version): does everything, collecting, sorting, checking and deleting.</td>',
  n2:'<td>Safari, iPhone, Firefox</td><td>View only: calendar and map for the photos you choose. They cannot write to folders.</td>',
- n3:'<td>Internet</td><td>For the map, place names and capture dates. Only rounded coordinates are sent, never photos.</td>',
+ n3:'<td>Internet</td><td>Only for the map. Place names are made on your computer — nothing is sent, never photos.</td>',
 
  t1:'Nothing is uploaded', t2:'Triple check', t3:'Free forever',
  whatk:'What it does', spk:'Fast', safek:'Safety', gk:'Guide',
@@ -72,8 +72,8 @@ const EN={
  cp_map:'Map: where they were taken, from the location each photo carries inside it.',
  cp_similar:'Similar: the same photo in another size, or bursts. The ⭐ is the best one; you choose.',
  cp_photo:'Big view, with date and place. With the arrows you go to the next one.',
- cp_start2:'Step by step: «Where are the photos now?» and the app tells you exactly what to do.',
- demo:'The photos are examples (Pexels, free licence). The app is the real one, version 3.2.',
+ cp_start2:'Step by step: connect the drive, drop the photos into «Ρίξ’ τα όλα εδώ» — they go in order by themselves.',
+ demo:'The photos are examples (Pexels, free licence). The app is the real one, version 3.3.',
  hk:'How it works inside', hh:'What happens «inside», in plain words',
  h1h:'Everything stays with you', h1p:'Mnimes is one file that runs inside Chrome or Edge and writes straight to your drive, with your permission. There is no server, no account and no «cloud»: your photos never pass through the internet.',
  h2h:'Digital fingerprint (SHA-256)', h2b:'Change 1 byte', h2p:'Every file gives a «code» of 64 characters. If even one byte changes, the code changes completely (try it, live). This is how every copy is checked three times.',
@@ -83,8 +83,9 @@ const EN={
  q1:'How do I bring the phone’s photos?', q2:'I have an iPhone. What do I do?', q3:'Is it safe? Is anything uploaded?', q4:'How do I make a 2nd copy?', vopen:'All the questions',
  ch:'Found it useful?', cp:'Mnimes is free and will stay free. If you like, buy me a coffee.', cb:'Buy me a coffee',
  dh:'Thank you! ☕', dp:'Open your bank app → <b>IRIS</b> → send to mobile number, and enter:', cpy:'Copy', copied:'Copied ✓', dq:'Or scan the QR with your camera to get the number. (IRIS works with Greek banks.)', dc:'Close',
- foot:'Mnimes for Life 3.2.2 · The photos in the pictures are examples.', copy:'© 2026 Konstantinos Tsiminakis · All rights reserved', credit:'Created by Konstantinos Tsiminakis, son of Alexandros', terms:'Terms of use and licences',
- shot:'The Mnimes home screen with tiles for Photos, Videos, Calendar and Map'
+ foot:'Mnimes for Life 3.3 · The photos in the pictures are examples.', copy:'© 2026 Konstantinos Tsiminakis · All rights reserved', credit:'Created by Konstantinos Tsiminakis, son of Alexandros', terms:'Terms of use and licences',
+ shot:'The Mnimes home screen with tiles for Photos, Videos, Calendar and Map',
+ vb_h:'Step by step, with pictures', vb_p:'The 3 steps as you will see them on your screen. Press ▶ (or the arrow keys).', vb_dl:'Download the presentation (PowerPoint)'
 };
 const EL={};document.querySelectorAll('[data-t]').forEach(e=>EL[e.dataset.t]=e.innerHTML);
 document.querySelectorAll('[data-alt]').forEach(e=>EL[e.dataset.alt]=e.alt);
@@ -97,6 +98,7 @@ function setLang(l){const D=l==='en'?EN:EL;
   document.querySelectorAll('a[href^="Mnimes.html"]').forEach(a=>{if(!a.hasAttribute('download'))a.href='Mnimes.html?lang='+l;});
   document.querySelectorAll('img[data-en]').forEach(im=>{if(!im.dataset.el)im.dataset.el=im.getAttribute('src');im.src=l==='en'?im.dataset.en:im.dataset.el;});
   if(window.__ready)updShots();
+  if(window.__vbLang)window.__vbLang();
   try{localStorage.setItem('lang',l);}catch(e){}}
 document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
 let start='el';try{start=new URLSearchParams(location.search).get('lang')||localStorage.getItem('lang')||((navigator.language||'el').toLowerCase().startsWith('el')?'el':'en');}catch(e){}
@@ -132,7 +134,7 @@ const CAPEL={cp_home:'Η αρχική: πόσες φωτογραφίες έχε�
  cp_map:'Χάρτης: πού τραβήχτηκαν, από την τοποθεσία που έχει μέσα της κάθε φωτογραφία.',
  cp_similar:'Παρόμοιες: ίδια φωτογραφία σε άλλο μέγεθος ή ριπές. Η ⭐ είναι η καλύτερη· διαλέγεις εσύ.',
  cp_photo:'Μεγάλη προβολή, με ημερομηνία και μέρος. Με τα βελάκια πας στην επόμενη.',
- cp_start2:'Βήμα βήμα: «Πού είναι τώρα οι φωτογραφίες;» και η εφαρμογή σού λέει ακριβώς τι να κάνεις.'};
+ cp_start2:'Βήμα βήμα: σύνδεσε τον δίσκο, ρίξε τις φωτογραφίες στο «Ρίξ’ τα όλα εδώ» — μπαίνουν μόνες τους σε σειρά.'};
 document.querySelectorAll('.tabs [role=tab]').forEach(b=>b.addEventListener('click',()=>{TAB=b.dataset.k;
   document.querySelectorAll('.tabs [role=tab]').forEach(x=>x.setAttribute('aria-selected',x===b));updShots();}));
 document.querySelector('.tabs')?.addEventListener('keydown',e=>{if(!/Arrow(Left|Right)/.test(e.key))return;const bs=[...document.querySelectorAll('.tabs [role=tab]')];
@@ -182,3 +184,18 @@ function openHelp(q){if(!window.Voithos||!window.VOITHOS_ITEMS)return;const en=l
 ['helpOpen','helpOpen2'].forEach(id=>document.getElementById(id)?.addEventListener('click',()=>openHelp()));
 document.querySelectorAll('.q[data-q]').forEach(b=>b.addEventListener('click',()=>openHelp(lang()==='en'?b.dataset.qen:b.dataset.q)));
 if(start==='en')setLang('en');
+
+/* «Βήμα βήμα» (3.3): the 8 slides one by one, ◀ ▶, dots, arrow keys — pictures in vimata/<lang>_<n>.webp */
+(function(){const img=document.getElementById('vbImg');if(!img)return;const N=8;let n=1;
+  const CAP={el:['Μνήμες για Πάντα: όλες οι φωτογραφίες σου σε σειρά, σε 3 βήματα','Βήμα 1: σύνδεσε τον εξωτερικό δίσκο και διάλεξέ τον','Πάνω στον δίσκο φτιάχνεται ο φάκελος «Ρίξ’ τα όλα εδώ»','Βήμα 2: σύρε μέσα τις φωτογραφίες — στον ίδιο δίσκο γίνεται αμέσως','Βήμα 3: μπαίνουν μόνες τους σε σειρά, με 2 ελέγχους','Έτοιμο: Χρονιά › Μήνας › Μέρος, με ημερολόγιο και χάρτη','Για να βάλεις κι άλλες: ρίξ’ τες στο ίδιο φάκελο','Κατέβασέ το δωρεάν: ktsiminakis.github.io/mnimes'],
+    en:['Mnimes for Life: all your photos in order, in 3 steps','Step 1: connect your external drive and choose it','The folder «Ρίξ’ τα όλα εδώ» (drop it all here) is made on the drive','Step 2: drag your photos in — on the same drive it is instant','Step 3: they go in order by themselves, checked twice','Done: Year › Month › Place, with calendar and map','To add more: drop them into the same folder','Download it free: ktsiminakis.github.io/mnimes']};
+  const dots=document.getElementById('vbDots'),cap=document.getElementById('vbCap'),L=()=>document.documentElement.lang==='en'?'en':'el';
+  for(let k=1;k<=N;k++){const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',String(k));b.addEventListener('click',()=>go(k));dots.append(b);}
+  function go(k){n=(k-1+N)%N+1;const l=L();img.src='vimata/'+l+'_'+n+'.webp';img.alt=CAP[l][n-1];cap.textContent=CAP[l][n-1];
+    [...dots.children].forEach((b,i)=>b.setAttribute('aria-current',String(i+1===n)));
+    document.getElementById('vbPptx').href='vimata/Mnimes-Vima-Vima-'+l.toUpperCase()+'.pptx';
+    document.getElementById('vbPrev').setAttribute('aria-label',l==='en'?'Previous':'Προηγούμενο');document.getElementById('vbNext').setAttribute('aria-label',l==='en'?'Next':'Επόμενο');
+    const pre=new Image();pre.src='vimata/'+l+'_'+(n%N+1)+'.webp';}
+  document.getElementById('vbPrev').addEventListener('click',()=>go(n-1));document.getElementById('vbNext').addEventListener('click',()=>go(n+1));
+  document.getElementById('vimata').addEventListener('keydown',e=>{if(e.key==='ArrowRight'){go(n+1);e.preventDefault();}if(e.key==='ArrowLeft'){go(n-1);e.preventDefault();}});
+  window.__vbLang=()=>go(n);go(1);})();

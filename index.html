@@ -256,6 +256,17 @@ h1 .gr{background:var(--grad);-webkit-background-clip:text;background-clip:text;
 @media (max-width:560px){.dhrow{grid-template-columns:72px 1fr;}.dhrow .dgrid{display:none}.dhrow img{inline-size:72px;block-size:56px}.dhrow .bgrid{grid-row:2;grid-column:1}.bx.ph2>*{max-width:100%}.bx.ph2::before{opacity:.25;inset:0}#turtle{inline-size:100%;opacity:.5}}
 @media (max-width:820px){.hero{grid-template-columns:1fr;gap:30px}.steps{grid-template-columns:1fr}.safe{grid-template-columns:1fr}.wrap{gap:44px}}
 @media (prefers-reduced-motion:reduce){.dl,.cbtn,.sctl .nav,.guide summary::after{transition:none}.dl:hover,.cbtn:hover{transform:none}}
+
+.vb .vb-stage{margin:18px 0 0;border-radius:22px;overflow:hidden;box-shadow:0 20px 50px rgba(16,18,24,.16);background:#f4f5f7;position:relative}
+.vb .vb-stage img{display:block;width:100%;height:auto}
+.vb .vb-cap{position:absolute;left:0;right:0;bottom:0;padding:10px 16px;font-size:15px;background:linear-gradient(transparent,rgba(0,0,0,.55));color:#fff;opacity:0}
+.vb-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px}
+.vb-btn{min-width:52px;min-height:48px;border-radius:14px;border:1px solid var(--line,#e5e7eb);background:var(--card,#fff);font-size:20px;cursor:pointer;color:inherit}
+.vb-btn:focus-visible{outline:3px solid #8b5cf6;outline-offset:2px}
+.vb-dots{display:flex;gap:8px}.vb-dots button{width:30px;height:8px;border-radius:9px;border:0;background:#d1d5db;cursor:pointer;padding:0}
+.vb-dots button[aria-current="true"]{background:linear-gradient(90deg,#6366f1,#ec4899)}
+.vb-dl{text-align:center;margin-top:10px;font-size:15px}
+@media (max-width:560px){.vb-nav{gap:8px}.vb-dots{gap:5px}.vb-dots button{width:16px}.vb-btn{min-width:46px}}
 </style>
 </head>
 <body>
@@ -292,16 +303,24 @@ h1 .gr{background:var(--grad);-webkit-background-clip:text;background-clip:text;
     </div>
     <div class="stagebox" role="tabpanel" aria-labelledby="tabCap"><div class="frame"><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><img id="tabImg" src="shots/el-home.webp" width="1440" height="900" alt="" loading="lazy"></div>
       <p id="tabCap" class="cap" data-t="cp_home">Η αρχική: πόσες φωτογραφίες έχεις, αν είναι όλες ασφαλείς, και τα 5 κουμπιά που χρειάζεσαι.</p></div>
-    <p class="note" data-t="demo">Οι φωτογραφίες είναι παραδείγματα (Pexels, δωρεάν άδεια). Η εφαρμογή είναι η πραγματική, έκδοση 3.2.</p>
+    <p class="note" data-t="demo">Οι φωτογραφίες είναι παραδείγματα (Pexels, δωρεάν άδεια). Η εφαρμογή είναι η πραγματική, έκδοση 3.3.</p>
   </section>
 
   <section>
     <h2 data-t="how">Πώς δουλεύει</h2>
     <div class="steps">
       <div class="step" data-t="s1"><b>Κατέβασέ το και άνοιξέ το με Chrome ή Edge</b><p>Διπλό κλικ στο «Mnimes.html». Δεν χρειάζεται εγκατάσταση. (Αν ανοίξει άλλος browser: δεξί κλικ → Άνοιγμα με → Chrome.)</p></div>
-      <div class="step" data-t="s2"><b>Διάλεξε τον δίσκο</b><p>π.χ. τον εξωτερικό. Φτιάχνεται ο φάκελος «Μνήμες» με τον φάκελο «Ρίξ' τα όλα εδώ» μέσα, και οι Μνήμες μπαίνουν κι αυτές πάνω στον δίσκο.</p></div>
-      <div class="step" data-t="s3"><b>Ρίξ' τα όλα εκεί</b><p>Με την Εξερεύνηση αρχείων, όπως πάντα: από κινητό, στικάκι, παλιό δίσκο. Μοιράζονται μόνα τους σε Χρονιά/Μήνα/Μέρος, με διπλό έλεγχο.</p></div>
+      <div class="step" data-t="s2"><b>Σύνδεσε τον εξωτερικό δίσκο και διάλεξέ τον</b><p>Φτιάχνεται πάνω του ο φάκελος «Ρίξ' τα όλα εδώ». Τίποτα άλλο στον δίσκο δεν αλλάζει.</p></div>
+      <div class="step" data-t="s3"><b>Ρίξ' τα μέσα — μπαίνουν σε σειρά</b><p>Σύρε τις φωτογραφίες και τα βίντεο στο «Ρίξ' τα όλα εδώ». Μπαίνουν μόνα τους σε Χρονιά › Μήνα › Μέρος. Στον ίδιο δίσκο μετακινούνται αμέσως, με 2 ελέγχους σε κάθε αρχείο.</p></div>
     </div>
+  </section>
+
+  <section id="vimata" class="vb" aria-roledescription="carousel" aria-labelledby="vbH">
+    <h2 id="vbH" data-t="vb_h">Βήμα βήμα, με εικόνες</h2>
+    <p class="note" data-t="vb_p">Τα 3 βήματα όπως θα τα δεις στην οθόνη σου. Πάτα ▶ (ή τα βελάκια του πληκτρολογίου).</p>
+    <figure class="vb-stage"><img id="vbImg" src="vimata/el_1.webp" width="1600" height="900" alt="" decoding="async"><figcaption id="vbCap" class="vb-cap" aria-live="polite"></figcaption></figure>
+    <div class="vb-nav"><button type="button" id="vbPrev" class="vb-btn" aria-label="Προηγούμενο">◀</button><span id="vbDots" class="vb-dots"></span><button type="button" id="vbNext" class="vb-btn" aria-label="Επόμενο">▶</button></div>
+    <p class="vb-dl"><a id="vbPptx" href="vimata/Mnimes-Vima-Vima-EL.pptx" download data-t="vb_dl">Κατέβασε την παρουσίαση (PowerPoint)</a></p>
   </section>
 
   <section class="rv" id="ti-kanei">
@@ -315,7 +334,7 @@ h1 .gr{background:var(--grad);-webkit-background-clip:text;background-clip:text;
         <div class="pics" aria-hidden="true"><img class="pic star" src="img/dh-a.webp" alt="" width="96" height="96" loading="lazy"><img class="pic" src="img/dh-b.webp" alt="" width="96" height="96" loading="lazy"><img class="pic" src="img/dh-a.webp" alt="" width="96" height="96" loading="lazy"></div></article>
       <article class="bx w3"><span class="ic" style="--c:linear-gradient(135deg,#14b8a6,#0ea5e9)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></span><h3 data-t="b4h">Διπλότυπα</h3><p data-t="b4">Βρίσκει μόνο τα 100% ίδια, κρατάει πάντα ένα, και τα άλλα πάνε σε κάδο. Δεν σβήνεται τίποτα χωρίς εσένα.</p>
         <ul class="dups" aria-hidden="true"><li class="keep"><b>IMG_2041.jpg</b><span data-t="dk">μένει</span></li><li><b>IMG_2041 (1).jpg</b><span data-t="db">στον κάδο</span></li><li><b>Αντίγραφο IMG_2041.jpg</b><span data-t="db">στον κάδο</span></li></ul></article>
-      <article class="bx ph" style="--img:url(img/p-dog.webp)"><span class="ic" style="--c:linear-gradient(135deg,#f59e0b,#ec4899)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg></span><h3 data-t="b5h">Από το κινητό</h3><p data-t="b5">Και χωρίς καλώδιο, με την εφαρμογή Android μέσω Wi-Fi. Αυθεντικές, με την τοποθεσία τους.</p></article>
+      <article class="bx ph" style="--img:url(img/p-beach.webp)"><span class="ic" style="--c:linear-gradient(135deg,#f59e0b,#ec4899)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg></span><h3 data-t="b5h">Από το κινητό</h3><p data-t="b5">Και χωρίς καλώδιο, με την εφαρμογή Android μέσω Wi-Fi. Αυθεντικές, με την τοποθεσία τους.</p></article>
       <article class="bx"><span class="ic" style="--c:linear-gradient(135deg,#475569,#0f172a)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><path d="M6 16h.01"/><path d="M10 16h.01"/></svg></span><h3 data-t="b6h">Πάνω στον δίσκο</h3><p data-t="b6">Οι Μνήμες ζουν μέσα στον δίσκο: τον συνδέεις σε όποιον υπολογιστή και είναι πάντα η σωστή βιβλιοθήκη.</p></article>
       <article class="bx"><span class="ic" style="--c:linear-gradient(135deg,#22c55e,#14b8a6)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></span><h3 data-t="b7h">Πάντα σε συμφωνία</h3><p data-t="b7">Δύο υπολογιστές με τον ίδιο δίσκο δεν χαλάνε ο ένας τον άλλον. Ό,τι αλλάξεις με το χέρι διορθώνεται με ένα κουμπί.</p></article>
     </div>
@@ -430,7 +449,7 @@ h1 .gr{background:var(--grad);-webkit-background-clip:text;background-clip:text;
     <div class="tbl"><table>
       <tr data-t="n1"><td>Υπολογιστής</td><td>Chrome ή Edge (νέα έκδοση): κάνει τα πάντα, δηλαδή μάζεμα, ταξινόμηση, έλεγχο και σβήσιμο.</td></tr>
       <tr data-t="n2"><td>Safari, iPhone, Firefox</td><td>Μόνο προβολή: ημερολόγιο και χάρτης για όσες φωτογραφίες διαλέξεις. Δεν μπορούν να γράψουν σε φακέλους.</td></tr>
-      <tr data-t="n3"><td>Ίντερνετ</td><td>Για τον χάρτη, τα ονόματα των μερών και τις ημερομηνίες λήψης. Στέλνονται μόνο στρογγυλεμένες συντεταγμένες, ποτέ φωτογραφίες.</td></tr>
+      <tr data-t="n3"><td>Ίντερνετ</td><td>Μόνο για τον χάρτη. Τα ονόματα των μερών βγαίνουν μέσα στον υπολογιστή σου — δεν στέλνεται τίποτα, ποτέ φωτογραφίες.</td></tr>
     </table></div>
   </section>
 
@@ -454,7 +473,7 @@ h1 .gr{background:var(--grad);-webkit-background-clip:text;background-clip:text;
   </section>
 
   </main>
-  <footer><p data-t="copy">© 2026 Κωνσταντίνος Τσιμινάκης · Με επιφύλαξη παντός δικαιώματος</p><p data-t="credit">Δημιουργία του Τσιμινάκη Κωνσταντίνου του Αλεξάνδρου</p><p><a href="terms.html" data-t="terms">Όροι χρήσης και άδειες</a> · <span data-t="foot">Μνήμες για Πάντα 3.2.2 · Οι φωτογραφίες στις εικόνες είναι παραδείγματα.</span></p></footer>
+  <footer><p data-t="copy">© 2026 Κωνσταντίνος Τσιμινάκης · Με επιφύλαξη παντός δικαιώματος</p><p data-t="credit">Δημιουργία του Τσιμινάκη Κωνσταντίνου του Αλεξάνδρου</p><p><a href="terms.html" data-t="terms">Όροι χρήσης και άδειες</a> · <span data-t="foot">Μνήμες για Πάντα 3.3 · Οι φωτογραφίες στις εικόνες είναι παραδείγματα.</span></p></footer>
 </div>
 
 <dialog id="coffee">
