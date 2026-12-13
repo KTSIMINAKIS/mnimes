@@ -14,7 +14,7 @@ const EN={
  safeh:'Built so nothing gets lost',
  f3:'<b>Originals are deleted only if you ask</b>, and only after the copies are verified.',
  f5:'<b>Duplicates and failing drives.</b> What is already there does not go in twice. If a drive shows errors, it stops.',
- f6:'<b>Private.</b> Your photos never leave your computer. No account, no ads.',
+ f6:'<b>Private.</b> Your photos never leave your computer. The app has no account and no ads.',
  f7:'<b>Normal files.</b> Your photos stay plain files in folders: they open without Mnimes too, forever.',
  kh:'For the phone',
  kl:'The phone’s photos, <b>original with their location</b>, in two ways.',
@@ -83,7 +83,7 @@ const EN={
  q1:'How do I bring the phone’s photos?', q2:'I have an iPhone. What do I do?', q3:'Is it safe? Is anything uploaded?', q4:'How do I make a 2nd copy?', vopen:'All the questions',
  ch:'Found it useful?', cp:'Mnimes is free and will stay free. If you like, buy me a coffee.', cb:'Buy me a coffee',
  dh:'Thank you! ☕', dp:'Open your bank app → <b>IRIS</b> → send to mobile number, and enter:', cpy:'Copy', copied:'Copied ✓', dq:'Or scan the QR with your camera to get the number. (IRIS works with Greek banks.)', dc:'Close',
- foot:'Mnimes for Life 3.3 · The photos in the pictures are examples.', copy:'© 2026 Konstantinos Tsiminakis · All rights reserved', credit:'Created by Konstantinos Tsiminakis, son of Alexandros', terms:'Terms of use and licences',
+ foot:'Mnimes for Life 3.3 · The photos in the pictures are examples.', copy:'© 2026 Konstantinos Tsiminakis · All rights reserved', credit:'Created by Konstantinos Tsiminakis, son of Alexandros', terms:'Terms of use and licences',priv:'Privacy and cookies',
  shot:'The Mnimes home screen with tiles for Photos, Videos, Calendar and Map',
  vb_h:'Step by step, with pictures', vb_p:'The 3 steps as you will see them on your screen. Press ▶ (or the arrow keys).', vb_dl:'Download the presentation (PowerPoint)', vb_yt:'▶ Watch the video on YouTube'
 };
