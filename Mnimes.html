@@ -9,6 +9,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-PnR+kveREK+kRSwz/WVqYKY4bI/64l0D3QDDtsIuU+w=' 'sha256-ZfPtYYNiSdQHS/gZq22irmggL00ff18zXGNm7GayUZU=' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; font-src data:; img-src 'self' data: blob: https://server.arcgisonline.com https://cdnjs.cloudflare.com; media-src 'self' blob:; connect-src 'self' blob: data: https://mnimes-pair.ktsiminakis.workers.dev https://ktsiminakis.github.io; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Μνήμες για Πάντα</title>
+<meta name="description" content="Μνήμες για Πάντα: βάζει τις φωτογραφίες σου σε σειρά, ανά χρονιά και μήνα, μέσα στον δικό σου δίσκο. Δωρεάν, χωρίς λογαριασμό, χωρίς ανέβασμα στο ίντερνετ.">
 <!-- Μνήμες · © 2026 Κωνσταντίνος Τσιμινάκης (Konstantinos Tsiminakis). Με επιφύλαξη παντός δικαιώματος / All rights reserved.
      Απαγορεύεται η αντιγραφή, αναδημοσίευση, τροποποίηση ή πώληση χωρίς γραπτή άδεια. Όροι: https://ktsiminakis.github.io/mnimes/terms.html -->
 <meta name="author" content="Κωνσταντίνος Τσιμινάκης">
@@ -48,7 +49,7 @@ header{position:sticky;top:0;z-index:40;display:flex;gap:8px;align-items:center;
 .brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
 .logo{width:34px;height:34px;border-radius:11px;background:var(--grad);display:grid;place-items:center;color:#fff;flex:none;box-shadow:0 6px 16px rgba(139,92,246,.35)}
 .logo .ico{width:19px;height:19px}
-header h1{font-size:18px;font-weight:700;letter-spacing:-.02em;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header h1,header .apptitle{font-size:18px;font-weight:700;letter-spacing:-.02em;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #searchForm{flex:0 1 340px;min-width:0;position:relative}
 #searchForm .ico{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);width:18px;height:18px;pointer-events:none}
 #q{width:100%;padding:10px 14px 10px 40px;border-radius:999px;border:1px solid var(--line);background:var(--card);outline:none;transition:border-color .15s,box-shadow .15s}
@@ -412,12 +413,17 @@ body.bigprog #progTitle{font-size:28px}body.bigprog #progMain{font-size:19px}bod
 
 @media (max-width:600px){
   body{font-size:15.5px}
-  header h1{display:none}
+  header h1,header .apptitle{display:none}
   .brand{flex:0 0 auto}
   #searchForm{flex:1 1 auto}
   .tiles.cover{grid-template-columns:repeat(2,1fr);gap:10px}
   .grid{grid-template-columns:repeat(3,1fr);gap:3px}
   .stepper b{min-width:0;font-size:19px}
+  .stepper .st{min-width:0}
+  .stepper .st i{width:32px;height:32px;font-size:14px;flex:0 0 auto}
+  .stepper .st{gap:6px;font-size:13.5px;white-space:normal;overflow-wrap:anywhere}
+  .stepper .ln{margin:0 6px;min-width:10px}
+  .sk-arrow,.sk-arrow2{font-size:11.5px;padding:5px 8px;white-space:normal;max-width:calc(100% - 20px)}
   .cal{gap:3px}
   .day{border-radius:10px}
   .day .n{font-size:12px}
@@ -428,7 +434,7 @@ body.bigprog #progTitle{font-size:28px}body.bigprog #progMain{font-size:19px}bod
 <body>
 <header>
   <button id="backBtn" class="hbtn" aria-label="Πίσω" title="Πίσω" data-ic="arrow-left"></button>
-  <div class="brand"><button id="homeBtn" class="logo" aria-label="Αρχική" title="Αρχική" style="border:0;cursor:pointer" data-ic="images"></button><h1 id="title">Μνήμες για Πάντα</h1></div>
+  <div class="brand"><button id="homeBtn" class="logo" aria-label="Αρχική" title="Αρχική" style="border:0;cursor:pointer" data-ic="images"></button><div id="title" class="apptitle">Μνήμες για Πάντα</div></div>
   <form id="searchForm"><span data-ic="search"></span><input id="q" type="search" placeholder="Μέρος, χρονιά, μήνας…" autocomplete="off"></form>
   <button id="helpBtn" class="hbtn" type="button" style="width:auto;padding:0 10px;font-size:18px" aria-label="Βοηθός" title="Βοηθός">🙋</button>
   <button id="langBtn" class="hbtn" style="width:auto;padding:0 12px;font-weight:700;font-size:14px" type="button"></button>
